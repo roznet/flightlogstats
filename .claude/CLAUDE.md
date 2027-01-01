@@ -1,3 +1,8 @@
+# FlightLogStats
+
+iOS app (mostly for iPad) that imports Garmin G1000 / Perspective flight logs from an SD card, syncs them with iCloud,
+analyses fuel and flight data, and uploads them to FlySto and Savvy. Python tools are in `python/`.
+
 ## Always start here
 
 Design docs give you architecture, key types and non-obvious decisions faster
@@ -26,9 +31,8 @@ After changing a module that has a doc, sync that doc in the same change
 - When adding logic around a library call (RZFlight, RZUtils/RZData), first
   consider enhancing the library instead of wrapping it here. Route geometry
   belongs in RZFlight, shared with flyfun-weather.
-- Search for existing logic before duplicating. `Source/DataFrame.swift`,
-  `GroupBy.swift`, `ValueStats.swift`, `CategoricalStats.swift` are NOT compiled;
-  the real types come from RZData.
+- Search for existing logic before duplicating. `DataFrame`, `ValueStats` and
+  `CategoricalStats` come from RZData (rzutils).
 - Core Data: never touch `viewContext` off the main thread in new code; use a
   background context.
 - New screens: SwiftUI in a `UIHostingController`, `@Observable` view model.
@@ -41,7 +45,17 @@ After changing a module that has a doc, sync that doc in the same change
   `secrets.sample.json` if missing.
 - nav.db is rebuilt with `python/make_nav_db.py` from the flyfun-apps nav.db.
 - Unit tests are hosted in the app (need a simulator). Run them before pushing a
-  change to parsing or analysis.
+  change to parsing or analysis:
+
+  ```bash
+  xcodebuild test -project flightlogstats.xcodeproj -scheme FlightLogStats \
+    -destination 'platform=iOS Simulator,name=iPhone 17' \
+    -only-testing:FlightLogStatsTests CODE_SIGNING_ALLOWED=NO
+  ```
+
+  On the owner's Mac use `jobq xcode` with the same arguments, without the word
+  `xcodebuild`.
+- CI (`ios.yml`) runs the unit tests on PRs and `main`; UI tests only compile.
 
 ## Manual test hooks (keep them working)
 
